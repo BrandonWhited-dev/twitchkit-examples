@@ -1,0 +1,12 @@
+github.com/brandonwhited-dev/twitchkit-eventsub v1.0.3 h1:EHBBmvbRfsKzk8BKIOAixZs5LAQW6KguvA9gfiqwqUo=
+github.com/brandonwhited-dev/twitchkit-eventsub v1.0.3/go.mod h1:HC69++TygJUC1c/ExttRIgy3Np2MqPe6rikkdPvE228=
+github.com/brandonwhited-dev/twitchkit-helix v1.0.3 h1:84G5MlXnBjdZAu2SmkCcbdIjD2bo8IRJsJHRdt1cUoQ=
+github.com/brandonwhited-dev/twitchkit-helix v1.0.3/go.mod h1:EHbaNzlikFWR4eluHr+xMoWHf6e90oreqpLBjAyXZuU=
+github.com/brandonwhited-dev/twitchkit-irc v1.1.0 h1:oo7znNxoaBYR54ykYFn4ovf8N8QM0CPDiHLcA9qhDAQ=
+github.com/brandonwhited-dev/twitchkit-irc v1.1.0/go.mod h1:JF/+tDOi543iem3HzjuofjU/insADJxMAlmSppoMItg=
+github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=
+github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
+github.com/google/go-querystring v1.2.0 h1:yhqkPbu2/OH+V9BfpCVPZkNmUXhb2gBxJArfhIxNtP0=
+github.com/google/go-querystring v1.2.0/go.mod h1:8IFJqpSRITyJ8QhQ13bmbeMBDfmeEJZD5A0egEOmkqU=
+github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
+github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
