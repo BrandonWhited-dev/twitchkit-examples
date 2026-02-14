@@ -6,6 +6,7 @@ require (
 	github.com/brandonwhited-dev/twitchkit-eventsub v1.0.3
 	github.com/brandonwhited-dev/twitchkit-helix v1.0.3
 	github.com/brandonwhited-dev/twitchkit-irc v1.1.0
+	github.com/joho/godotenv v1.5.1
 )
 
 require (

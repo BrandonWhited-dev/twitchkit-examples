@@ -4,47 +4,36 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"github.com/brandonwhited-dev/twitchkit-eventsub"
 	"github.com/brandonwhited-dev/twitchkit-helix"
 	"github.com/brandonwhited-dev/twitchkit-irc"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	// get the values
-	oauth := "YOUR_TWITCH_OAUTH"       // must have chat:read perm (do not include OAuth2:)
-	clientID := "YOUR_CLIENT_ID"       // Client ID linked with the oauth
-	username := "YOUR_TWITCH_USERNAME" // name of the account linked to your OAuth
-	channel := "CHANNEL_NAME"          // name of the channel you want to read messages from
-
-	// ===Connect to twitch IRC===
-	// Create a message channel
-	chatMessages := make(chan twitchkitirc.ChatMessage)
-
-	// Start recieving messages
-	err := twitchkitirc.Start(chatMessages, oauth, username, channel)
+	// Load .env
+	err := godotenv.Load(".env")
 	if err != nil {
-		log.Fatal("IRC Error: ", err)
+		fmt.Println("No .env file")
 	}
-
-	// Handle messages
-	go func() {
-		for message := range chatMessages {
-			fmt.Printf("%s: %s \n", message.Username, message.Message)
-		}
-	}()
+	// get the values
+	userAccessToken := os.Getenv("TWITCHKIT_USER_ACCESS_TOKEN") // app access token created with twitch-cli, Required Scopes: user:write:chat user:bot
+	clientID := os.Getenv("TWITCHKIT_CLIENT_ID")                // client id that is related to the App Access Token
+	channelID := os.Getenv("TWITCHKIT_CHANNEL_ID")              // Id of the bots channel
+	username := os.Getenv("TWITCHKIT_USERNAME")                 // name of the account linked to your OAuth
+	channel := os.Getenv("TWITCHKIT_CHANNEL")                   // name of the channel you want to read messages from
 
 	// ===Create Helix API Client===
-	helixClient := twitchkithelix.NewClient(&clientID, &oauth, nil)
+	helixClient := twitchkithelix.NewClient(&clientID, &userAccessToken, nil)
 
 	// Send a hello message to twitch chat
-	sourceOnly := true
 	req := twitchkithelix.SendMessageRequest{
-		BroadcasterID: "BroadcasterID",
-		SenderID:      "SenderID",
+		BroadcasterID: channelID,
+		SenderID:      channelID,
 		Message:       "Hello, Twitch!",
-		ForSourceOnly: &sourceOnly,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
@@ -54,40 +43,93 @@ func main() {
 		log.Println("Send Message Erorr: ", err)
 	}
 
+	// ===Connect to twitch IRC===
+	// Create a message channel
+	chatMessages := make(chan twitchkitirc.ChatMessage)
+
+	// Start recieving messages
+	go func() {
+		err = twitchkitirc.Start(chatMessages, userAccessToken, username, channel)
+		if err != nil {
+			log.Fatal("IRC Error: ", err)
+		}
+	}()
+
+	// Handle messages
+	go func() {
+		for message := range chatMessages {
+			fmt.Printf("%s: %s \n", message.Username, message.Message)
+			if message.Message == "!test" {
+				req := twitchkithelix.SendMessageRequest{
+					BroadcasterID: channelID,
+					SenderID:      channelID,
+					Message:       "The test command worked!",
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+
+				_, err = helixClient.SendMessage(ctx, req)
+				if err != nil {
+					log.Println("Send Message Erorr: ", err)
+				}
+			}
+		}
+	}()
+
 	// ===Startup Event Sub===
 	// Make a channel to recieve events
 	eventSubChan := make(chan twitchkiteventsub.Event)
+
 	// Open a connection to Event Sub
 	eventSubWebsocket := twitchkiteventsub.NewEventSubWebsocket(eventSubChan)
 	go func() {
 		eventSubWebsocket.Connect()
 	}()
+
 	// Handle events
-	firstWelcome := true // Guarding against multiple session welcomes
-	for event := range eventSubChan {
-		switch event.MessageType {
-		case "session_welcome":
-			//initialze subscriptions
-			if firstWelcome {
-				firstWelcome = false
-				ctx := context.Background()
-				ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	go func() {
+		firstWelcome := true // Guarding against multiple session welcomes
+		for event := range eventSubChan {
+			switch event.MessageType {
+			case "session_welcome":
+				//initialze subscriptions
+				if firstWelcome {
+					firstWelcome = false
+					ctx := context.Background()
+					ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+					defer cancel()
+
+					_, err := helixClient.EventStreamOnline(
+						ctx,
+						eventSubWebsocket.Session.ID,
+						twitchkithelix.ConditionStreamOnline{
+							BroadcasterUserID: channelID,
+						},
+					)
+					if err != nil {
+						log.Fatal("SUBSCRIPTION INIT ERROR: ", err)
+					}
+				}
+			case "notification":
+				// Handle events
+				log.Println(event)
+
+				req := twitchkithelix.SendMessageRequest{
+					BroadcasterID: channelID,
+					SenderID:      channelID,
+					Message:       "Stream Online!",
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 				defer cancel()
 
-				_, err := helixClient.EventStreamOnline(
-					ctx,
-					eventSubWebsocket.Session.ID,
-					twitchkithelix.ConditionStreamOnline{
-						BroadcasterUserID: channel,
-					},
-				)
+				_, err = helixClient.SendMessage(ctx, req)
 				if err != nil {
-					log.Fatal("SUBSCRIPTION INIT ERROR: ", err)
+					log.Println("Send Message Erorr: ", err)
 				}
 			}
-		case "notification":
-			// Handle events
-			log.Println(event)
 		}
+	}()
+
+	for {
 	}
 }
