@@ -18,7 +18,9 @@ func main() {
 		fmt.Println("No .env file")
 	}
 	// get the values
-	userAccessToken := os.Getenv("TWITCHKIT_USER_ACCESS_TOKEN") // app access token created with twitch-cli, Required Scopes: user:write:chat user:bot
+	userAccessToken := os.Getenv("TWITCHKIT_USER_ACCESS_TOKEN") // app access token created with twitch-cli, Required Scopes: user:write:chat user:read:chat chat:read
+	clientRefreshToken := os.Getenv("TWITCHKIT_REFRESH_TOKEN")  // token that refreshes the app access token
+	clientSecret := os.Getenv("TWITCHKIT_CLIENT_SECRET")        // secret linked to the client id
 	clientID := os.Getenv("TWITCHKIT_CLIENT_ID")                // client id that is related to the App Access Token
 	channelID := os.Getenv("TWITCHKIT_CHANNEL_ID")              // Id of the bots channel
 	username := os.Getenv("TWITCHKIT_USERNAME")                 // name of the account linked to your OAuth
@@ -26,9 +28,17 @@ func main() {
 
 	// ===Create Helix API Client===
 	helixClient := twitchkithelix.NewClient(&clientID, &userAccessToken, nil)
-	mh := messagehandler.INIT(helixClient, channelID, channel)
-
 	// create new message handler
+	mh := messagehandler.INIT(helixClient, channelID, channel, clientSecret, clientRefreshToken)
+
+	// refresh incase the client access token is expired
+	updatedTokenData, err := helixClient.Refresh(clientSecret, clientRefreshToken)
+
+	// update the access token incase it is expired
+	userAccessToken = updatedTokenData.AccessToken
+	if err != nil {
+		log.Panic(err)
+	}
 
 	// ===Connect to twitch IRC===
 	// Create a message channel
@@ -43,13 +53,8 @@ func main() {
 	}()
 
 	// Handle messages
-	go func() {
-		for message := range chatMessages {
-			fmt.Printf("%s: %s \n", message.Username, message.Message)
-			mh.HandleMessage(message)
-		}
-	}()
-
-	for {
+	for message := range chatMessages {
+		fmt.Printf("%s: %s \n", message.Username, message.Message)
+		mh.HandleMessage(message)
 	}
 }
