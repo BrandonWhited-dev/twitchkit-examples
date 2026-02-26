@@ -130,6 +130,5 @@ func main() {
 		}
 	}()
 
-	for {
-	}
+	select {}
 }
