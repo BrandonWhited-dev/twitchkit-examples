@@ -1,5 +1,5 @@
-github.com/brandonwhited-dev/twitchkit-helix v1.0.3 h1:84G5MlXnBjdZAu2SmkCcbdIjD2bo8IRJsJHRdt1cUoQ=
-github.com/brandonwhited-dev/twitchkit-helix v1.0.3/go.mod h1:EHbaNzlikFWR4eluHr+xMoWHf6e90oreqpLBjAyXZuU=
+github.com/brandonwhited-dev/twitchkit-helix v1.0.4 h1:IcTzdxuK3ybUeBGJ/XOv3yjk0/OtGKhg7fOjaxT5ks0=
+github.com/brandonwhited-dev/twitchkit-helix v1.0.4/go.mod h1:EHbaNzlikFWR4eluHr+xMoWHf6e90oreqpLBjAyXZuU=
 github.com/brandonwhited-dev/twitchkit-irc v1.1.0 h1:oo7znNxoaBYR54ykYFn4ovf8N8QM0CPDiHLcA9qhDAQ=
 github.com/brandonwhited-dev/twitchkit-irc v1.1.0/go.mod h1:JF/+tDOi543iem3HzjuofjU/insADJxMAlmSppoMItg=
 github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=

@@ -3,7 +3,7 @@ module github.com/brandonwhited-dev
 go 1.25.5
 
 require (
-	github.com/brandonwhited-dev/twitchkit-helix v1.0.3
+	github.com/brandonwhited-dev/twitchkit-helix v1.0.4
 	github.com/brandonwhited-dev/twitchkit-irc v1.1.0
 	github.com/joho/godotenv v1.5.1
 )
