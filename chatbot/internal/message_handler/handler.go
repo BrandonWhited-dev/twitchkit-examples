@@ -1,6 +1,7 @@
 package messagehandler
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -9,9 +10,11 @@ import (
 )
 
 type MessageHandler struct {
-	helixClient *twitchkithelix.Client
-	channelID   string
-	channelName string
+	helixClient        *twitchkithelix.Client
+	channelID          string
+	channelName        string
+	clientSecret       string
+	clientRefreshToken string
 }
 
 type Command struct {
@@ -22,11 +25,13 @@ type Command struct {
 var Commands map[string]Command
 
 // Returns a pointer to a new message handler struct
-func INIT(helixClient *twitchkithelix.Client, channelID, channelName string) *MessageHandler {
+func INIT(helixClient *twitchkithelix.Client, channelID, channelName, clientSecret, clientRefreshToken string) *MessageHandler {
 	mh := &MessageHandler{
-		helixClient: helixClient,
-		channelID:   channelID,
-		channelName: channelName,
+		helixClient:        helixClient,
+		channelID:          channelID,
+		channelName:        channelName,
+		clientSecret:       clientSecret,
+		clientRefreshToken: clientRefreshToken,
 	}
 
 	Commands = map[string]Command{
@@ -68,8 +73,22 @@ func (mh *MessageHandler) HandleMessage(message twitchkitirc.ChatMessage) {
 	if !cmd.Enabled {
 		return
 	}
-	err := cmd.Exec(mh, message)
-	if err != nil {
-		// handle error
+	retries := 2
+	for range retries {
+		err := cmd.Exec(mh, message)
+		if err != nil {
+			// TODO: handle error
+			fmt.Println("ERROR: ", err)
+			// TODO: add refresher to the twitchkit helix lib
+			if errors.Is(twitchkithelix.AuthErr, err) {
+				_, err := mh.helixClient.Refresh(mh.clientSecret, mh.clientRefreshToken)
+				if err != nil {
+					fmt.Println("Refresh Token ERROR: ", err)
+					return
+				}
+			}
+			continue
+		}
+		break
 	}
 }
